@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento Online Pro | ConectaJá Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
+    .glass-card { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; background-color: #0f172a; border-color: #1e293b; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =======================================================================
+       VISÃO 1: TELA PÚBLICA DO CLIENTE
+       ======================================================================= -->
+  <div id="public-view" class="flex-1 flex flex-col items-center justify-between p-4">
+    <main class="w-full max-w-md mx-auto my-2 space-y-4">
+
+      <!-- SELETOR RÁPIDO DE TEMA (PARA DEMONSTRAÇÃO DE VENDAS) -->
+      <div id="demo-switcher" class="glass-card rounded-xl p-2 flex items-center justify-between text-xs">
+        <span class="text-slate-400 pl-2 font-medium">Modelo Demo:</span>
+        <div class="flex gap-1.5">
+          <button onclick="switchPreset('barber')" id="btn-preset-barber"
+            class="px-3 py-1.5 rounded-lg font-semibold transition bg-amber-500 text-slate-950">
+            Barbearia
+          </button>
+          <button onclick="switchPreset('nails')" id="btn-preset-nails"
+            class="px-3 py-1.5 rounded-lg font-semibold transition bg-slate-800 text-slate-300">
+            Nail Designer
+          </button>
+        </div>
+      </div>
+
+      <!-- CABEÇALHO DO ESTABELECIMENTO -->
+      <header class="text-center space-y-2 py-2">
+        <div id="public-avatar" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg">
+          BM
+        </div>
+        <h1 id="public-business-name" class="text-xl font-extrabold tracking-tight text-white">Barbearia Modelo</h1>
+        <p id="public-subtitle" class="text-xs text-slate-400">Agende seu horário online em 30 segundos</p>
+      </header>
+
+      <!-- PASSO 1: SERVIÇO -->
+      <section class="glass-card rounded-2xl p-4 space-y-3">
+        <span id="lbl-step-1" class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Escolha o Serviço</span>
+        <div id="public-services-list" class="space-y-2"></div>
+      </section>
+
+      <!-- PASSO 2: DATA -->
+      <section class="glass-card rounded-2xl p-4 space-y-3">
+        <span id="lbl-step-2" class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Escolha o Dia</span>
+        <div id="public-dates-list" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </section>
+
+      <!-- PASSO 3: HORÁRIO -->
+      <section class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="lbl-step-3" class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Horários Disponíveis</span>
+          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Livre
+          </span>
+        </div>
+        <div id="public-slots-grid" class="grid grid-cols-3 gap-2"></div>
+      </section>
+
+      <!-- PASSO 4: DADOS E CONFIRMAÇÃO -->
+      <section class="glass-card rounded-2xl p-4 space-y-3">
+        <span id="lbl-step-4" class="text-xs font-bold uppercase tracking-wider text-amber-400">4. Seus Dados</span>
+        <div class="space-y-2.5">
+          <input type="text" id="client-name" placeholder="Seu nome completo"
+            class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+          <input type="tel" id="client-phone" placeholder="Seu WhatsApp (DDD + Número)"
+            class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+        </div>
+
+        <button id="btn-confirm-booking" onclick="confirmBooking()"
+          class="w-full py-3.5 rounded-xl bg-amber-500 hover:opacity-95 active:scale-[0.99] transition font-bold text-slate-950 text-sm shadow-lg mt-1">
+          Confirmar Agendamento
+        </button>
+      </section>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="w-full max-w-md mx-auto text-center py-5 space-y-2">
+      <p class="text-[11px] text-slate-500">
+        Sistema por <span class="text-slate-300 font-semibold">ConectaJá Digital</span> • Sem mensalidades
+      </p>
+      <button onclick="openAdminAuth()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-400 hover:text-white transition">
+        🔒 Área do Profissional
+      </button>
+    </footer>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DO CLIENTE -->
+  <div id="success-modal" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50">
+    <div class="glass-card max-w-sm w-full rounded-2xl p-6 text-center space-y-4 border border-emerald-500/30">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold">✓</div>
+      <h2 class="text-lg font-bold text-white">Horário Reservado!</h2>
+      <p id="modal-summary" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="space-y-2 pt-2">
+        <a id="whatsapp-link" href="#" target="_blank"
+          class="block w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+          Enviar Comprovante no WhatsApp
+        </a>
+        <button onclick="closeSuccessModal()" class="w-full py-2 text-xs text-slate-400 hover:text-white">
+          Voltar para a agenda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VISÃO 2: PAINEL ADMINISTRATIVO EXECUTIVO (TELA CHEIA)
+       ======================================================================= -->
+  <div id="admin-view" class="hidden min-h-screen flex-col bg-[#070b14]">
+
+    <!-- TOPBAR EXECUTIVA -->
+    <header class="sticky top-0 z-30 bg-[#0d1322]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="admin-badge" class="w-9 h-9 flex-shrink-0 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-sm">
+            BM
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-1.5">
+              <h2 id="admin-business-title" class="font-bold text-white text-sm truncate">Painel Executivo</h2>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400">ONLINE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Gestão de Agenda, Caixa e Clientes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button onclick="copyPublicLink()" id="btn-copy-link"
+            class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 transition">
+            🔗 Copiar Link
+          </button>
+          <button onclick="exitAdmin()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">
+            Ver Site
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO DO PAINEL -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-5 pb-24">
+
+      <!-- CARDS DE MÉTRICAS (KPIs) -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Caixa Concluído</div>
+          <div id="kpi-revenue-done" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">R$ 0,00</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Atendimentos pagos</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Previsto na Agenda</div>
+          <div id="kpi-revenue-pending" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">R$ 0,00</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Horários confirmados</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Agendamentos</div>
+          <div id="kpi-total-bookings" class="text-lg sm:text-xl font-extrabold text-white mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Vagas ocupadas</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Base de Clientes</div>
+          <div id="kpi-total-clients" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Contatos salvos</div>
+        </div>
+      </section>
+
+      <!-- NAVEGAÇÃO POR ABAS -->
+      <nav class="flex gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+        <button onclick="switchAdminTab('agenda')" id="tab-btn-agenda"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold transition bg-slate-800 text-white shadow">
+          📅 Agenda
+        </button>
+        <button onclick="switchAdminTab('clients')" id="tab-btn-clients"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          👥 Clientes (CRM)
+        </button>
+        <button onclick="switchAdminTab('settings')" id="tab-btn-settings"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          ⚙️ Configurações
+        </button>
+      </nav>
+
+      <!-- ===================================================================
+           ABA 1: AGENDA E CONTROLE DE HORÁRIOS
+           =================================================================== -->
+      <section id="admin-tab-agenda" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button onclick="setAgendaFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Todos</button>
+            <button onclick="setAgendaFilter('today')" id="filter-today" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Hoje</button>
+            <button onclick="setAgendaFilter('pending')" id="filter-pending" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Pendentes</button>
+            <button onclick="setAgendaFilter('done')" id="filter-done" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Concluídos</button>
+          </div>
+
+          <button onclick="openManualModal()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
+            + Encaixe / Bloquear Horário
+          </button>
+        </div>
+
+        <div id="admin-agenda-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ===================================================================
+           ABA 2: CRM DE CLIENTES
+           =================================================================== -->
+      <section id="admin-tab-clients" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row gap-2 justify-between">
+          <input type="text" id="crm-search" oninput="renderAdminClients()" placeholder="Buscar cliente por nome ou telefone..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+        </div>
+        <div id="admin-clients-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ===================================================================
+           ABA 3: CONFIGURAÇÕES (AUTONOMIA TOTAL DO DONO)
+           =================================================================== -->
+      <section id="admin-tab-settings" class="hidden space-y-5">
+
+        <!-- DADOS DO NEGÓCIO E SENHA -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-white text-sm">Dados do Estabelecimento e Segurança</h3>
+            <p class="text-[11px] text-slate-400">Personalize o nome, WhatsApp e senha de acesso do painel</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[10px] text-slate-400 uppercase font-semibold">Nome do Negócio</label>
+              <input type="text" id="cfg-business-name"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 uppercase font-semibold">WhatsApp (com 55 + DDD)</label>
+              <input type="tel" id="cfg-whatsapp"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 uppercase font-semibold">Senha do Painel (PIN)</label>
+              <input type="text" id="cfg-pin"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            </div>
+          </div>
+          <button onclick="saveGeneralSettings()"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+            Salvar Dados Gerais
+          </button>
+        </div>
+
+        <!-- GERENCIAR SERVIÇOS (COM BOTÃO ADICIONAR, EDITAR E EXCLUIR) -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-white text-sm">Catálogo de Serviços</h3>
+              <p class="text-[11px] text-slate-400">Adicione, edite ou remova serviços exibidos no link público</p>
+            </div>
+            <span id="editing-badge" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+              Editando item
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="new-srv-name" placeholder="Nome do serviço (Ex: Hidratação)"
+              class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-400">
+            <input type="number" id="new-srv-price" placeholder="Preço R$ (Ex: 50)"
+              class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-400">
+            <input type="text" id="new-srv-duration" placeholder="Duração (Ex: 45 min)"
+              class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-400">
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-save-service" onclick="saveServiceItem()"
+              class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              + Adicionar Serviço
+            </button>
+            <button id="btn-cancel-edit-service" onclick="cancelEditService()"
+              class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+              Cancelar
+            </button>
+          </div>
+
+          <div id="settings-services-list" class="space-y-2 pt-2"></div>
+        </div>
+
+        <!-- GERENCIAR GRADE DE HORÁRIOS -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-white text-sm">Grade de Horários de Atendimento</h3>
+            <p class="text-[11px] text-slate-400">Adicione ou remova horários padrão da sua agenda diária</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="time" id="new-slot-time"
+              class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            <button onclick="addTimeSlot()"
+              class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+              + Horário
+            </button>
+          </div>
+          <div id="settings-slots-list" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <!-- BANCO DE DADOS NUVEM (FIREBASE OPCIONAL) -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-white text-sm">Sincronização Online (Firebase Realtime Database)</h3>
+            <p class="text-[11px] text-slate-400">Cole a URL do seu banco gratuito para sincronizar em tempo real entre vários celulares</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="cfg-firebase-url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com"
+              class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            <input type="text" id="cfg-client-folder" placeholder="Pasta (ex: cliente_01)"
+              class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+          </div>
+          <button onclick="saveFirebaseConfig()"
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">
+            Salvar Conexão Nuvem
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE ENCAIXE MANUAL / BLOQUEIO -->
+  <div id="manual-modal" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50">
+    <div class="glass-card max-w-md w-full rounded-2xl p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white text-base">Novo Encaixe ou Bloqueio</h3>
+        <button onclick="closeManualModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Tipo</label>
+            <select id="manual-type" onchange="toggleManualFields()"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+              <option value="encaixe">Encaixe de Cliente</option>
+              <option value="bloqueio">Bloquear Horário (Folga/Almoço)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Data</label>
+            <input type="date" id="manual-date"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Horário</label>
+            <select id="manual-slot"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></select>
+          </div>
+          <div id="manual-service-wrap">
+            <label class="text-[11px] text-slate-400">Serviço</label>
+            <select id="manual-service"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></select>
+          </div>
+        </div>
+
+        <div id="manual-client-fields" class="space-y-2.5">
+          <input type="text" id="manual-name" placeholder="Nome do cliente"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+          <input type="tel" id="manual-phone" placeholder="WhatsApp (opcional)"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+        </div>
+      </div>
+
+      <button onclick="saveManualBooking()"
+        class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+        Confirmar na Agenda
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÕES PADRÃO (BARBEARIA E NAIL DESIGNER)
+    // =========================================================================
+    const PRESETS = {
+      barber: {
+        theme: "barber",
+        accentBg: "bg-amber-500",
+        accentText: "text-amber-400",
+        accentBorder: "border-amber-400",
+        avatarGradient: "from-amber-500 to-yellow-300",
+        initials: "BM",
+        businessName: "Barbearia Modelo",
+        subtitle: "Corte, barba e estilo • Agende sem espera",
+        whatsapp: "5519994604562",
+        adminPin: "1234",
+        services: [
+          { id: "s1", name: "Corte Masculino / Degradê", duration: "40 min", price: 45 },
+          { id: "s2", name: "Corte + Barba Terapia", duration: "1h", price: 75 },
+          { id: "s3", name: "Barba Modelada + Toalha Quente", duration: "30 min", price: 35 },
+          { id: "s4", name: "Sobrancelha / Acabamento", duration: "15 min", price: 20 }
+        ],
+        slots: ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
+      },
+      nails: {
+        theme: "nails",
+        accentBg: "bg-rose-400",
+        accentText: "text-rose-400",
+        accentBorder: "border-rose-400",
+        avatarGradient: "from-rose-400 to-pink-200",
+        initials: "SN",
+        businessName: "Studio Nail Modelo",
+        subtitle: "Alongamento, gel e esmaltação • Reserve seu horário",
+        whatsapp: "5519994604562",
+        adminPin: "1234",
+        services: [
+          { id: "n1", name: "Alongamento em Fibra de Vidro", duration: "2h", price: 130 },
+          { id: "n2", name: "Manutenção de Alongamento", duration: "1h30", price: 85 },
+          { id: "n3", name: "Esmaltação em Gel (Mãos)", duration: "1h", price: 55 },
+          { id: "n4", name: "Pé e Mão Tradicional + Spa", duration: "1h15", price: 65 }
+        ],
+        slots: ["08:30", "10:30", "13:30", "15:30", "17:30"]
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DA APLICAÇÃO
+    // =========================================================================
+    const STORAGE_KEY = "conectaja_agenda_pro_v2";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      config: JSON.parse(JSON.stringify(PRESETS.barber)),
+      firebaseUrl: "",
+      clientFolder: "agenda_demo",
+      bookings: {},
+      clients: {}
+    };
+
+    let selectedServiceId = state.config.services[0]?.id || "";
+    let selectedDate = "";
+    let selectedSlot = "";
+    let agendaFilter = "all";
+    let editingServiceId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncToFirebase();
+    }
+
+    async function syncToFirebase() {
+      if (!state.firebaseUrl) return;
+      const base = state.firebaseUrl.replace(/\/$/, "");
+      const folder = state.clientFolder || "agenda_demo";
+      try {
+        await fetch(`${base}/${folder}.json`, {
+          method: "PUT",
+          body: JSON.stringify({
+            config: state.config,
+            bookings: state.bookings,
+            clients: state.clients
+          })
+        });
+      } catch (e) {
+        console.error("Erro ao sincronizar Firebase:", e);
+      }
+    }
+
+    async function loadFromFirebase() {
+      if (!state.firebaseUrl) return;
+      const base = state.firebaseUrl.replace(/\/$/, "");
+      const folder = state.clientFolder || "agenda_demo";
+      try {
+        const res = await fetch(`${base}/${folder}.json`);
+        const data = await res.json();
+        if (data) {
+          if (data.config) state.config = data.config;
+          if (data.bookings) state.bookings = data.bookings;
+          if (data.clients) state.clients = data.clients;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAllPublic();
+        }
+      } catch (e) {
+        console.error("Erro ao ler Firebase:", e);
+      }
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function getInitials(name) {
+      return (name || "CJ").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    // =========================================================================
+    // INTERFACE PÚBLICA DO CLIENTE
+    // =========================================================================
+    window.switchPreset = (presetKey) => {
+      state.config = JSON.parse(JSON.stringify(PRESETS[presetKey]));
+      selectedServiceId = state.config.services[0]?.id || "";
+      selectedSlot = "";
+      saveState();
+      renderAllPublic();
+    };
+
+    function applyThemeStyles() {
+      const c = state.config;
+      const isNails = c.theme === "nails";
+
+      document.getElementById("btn-preset-barber").className =
+        `px-3 py-1.5 rounded-lg font-semibold transition ${!isNails ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300"}`;
+      document.getElementById("btn-preset-nails").className =
+        `px-3 py-1.5 rounded-lg font-semibold transition ${isNails ? "bg-rose-400 text-slate-950" : "bg-slate-800 text-slate-300"}`;
+
+      const avatar = document.getElementById("public-avatar");
+      avatar.className = `w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr ${c.avatarGradient} flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg`;
+      avatar.textContent = getInitials(c.businessName);
+
+      document.getElementById("public-business-name").textContent = c.businessName;
+      document.getElementById("public-subtitle").textContent = c.subtitle;
+
+      ["lbl-step-1", "lbl-step-2", "lbl-step-3", "lbl-step-4"].forEach(id => {
+        document.getElementById(id).className = `text-xs font-bold uppercase tracking-wider ${c.accentText}`;
+      });
+
+      document.getElementById("btn-confirm-booking").className =
+        `w-full py-3.5 rounded-xl ${c.accentBg} hover:opacity-95 active:scale-[0.99] transition font-bold text-slate-950 text-sm shadow-lg mt-1`;
+    }
+
+    function renderPublicServices() {
+      const c = state.config;
+      if (!c.services.find(s => s.id === selectedServiceId) && c.services.length > 0) {
+        selectedServiceId = c.services[0].id;
+      }
+
+      document.getElementById("public-services-list").innerHTML = c.services.map(srv => {
+        const active = srv.id === selectedServiceId;
+        return `
+          <button onclick="selectPublicService('${srv.id}')"
+            class="w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${
+              active
+                ? `bg-white/5 ${c.accentBorder} text-white`
+                : "bg-slate-950/60 border-slate-800/90 text-slate-300 hover:border-slate-700"
+            }">
+            <div>
+              <div class="font-semibold text-sm">${srv.name}</div>
+              <div class="text-[11px] text-slate-400">Duração: ${srv.duration}</div>
+            </div>
+            <div class="font-extrabold text-sm ${c.accentText}">${formatBRL(srv.price)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPublicDates() {
+      const c = state.config;
+      const week = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const iso = d.toISOString().split("T")[0];
+        const label = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : week[d.getDay()];
+        const display = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+        days.push({ iso, label, display });
+      }
+      if (!selectedDate) selectedDate = days[0].iso;
+
+      document.getElementById("public-dates-list").innerHTML = days.map(d => {
+        const active = selectedDate === d.iso;
+        return `
+          <button onclick="selectPublicDate('${d.iso}')"
+            class="flex-shrink-0 w-16 py-2.5 rounded-xl border text-center transition ${
+              active
+                ? `${c.accentBg} ${c.accentBorder} text-slate-950 font-bold`
+                : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
+            }">
+            <div class="text-[10px] uppercase opacity-80">${d.label}</div>
+            <div class="text-sm mt-0.5">${d.display}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPublicSlots() {
+      const c = state.config;
+      document.getElementById("public-slots-grid").innerHTML = c.slots.map(time => {
+        const key = `${selectedDate}_${time.replace(":", "-")}`;
+        const booked = Boolean(state.bookings[key]);
+        const active = selectedSlot === time && !booked;
+        return `
+          <button onclick="selectPublicSlot('${time}')" ${booked ? "disabled" : ""}
+            class="slot-btn py-2.5 rounded-xl border text-xs font-semibold transition ${
+              active
+                ? "bg-emerald-500 border-emerald-400 text-slate-950 shadow-md"
+                : "bg-slate-950/80 border-slate-800 text-slate-200 hover:border-slate-600"
+            }">
+            ${booked ? `${time} Ocupado` : time}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderAllPublic() {
+      applyThemeStyles();
+      renderPublicServices();
+      renderPublicDates();
+      renderPublicSlots();
+    }
+
+    window.selectPublicService = (id) => { selectedServiceId = id; renderPublicServices(); };
+    window.selectPublicDate = (iso) => { selectedDate = iso; selectedSlot = ""; renderPublicDates(); renderPublicSlots(); };
+    window.selectPublicSlot = (time) => { selectedSlot = time; renderPublicSlots(); };
+
+    window.confirmBooking = () => {
+      const name = document.getElementById("client-name").value.trim();
+      const phone = document.getElementById("client-phone").value.trim();
+      const srv = state.config.services.find(s => s.id === selectedServiceId);
+
+      if (!selectedSlot) return alert("Por favor, escolha um horário livre.");
+      if (!name || !phone) return alert("Preencha seu nome e WhatsApp para confirmar.");
+
+      const key = `${selectedDate}_${selectedSlot.replace(":", "-")}`;
+      if (state.bookings[key]) {
+        alert("Esse horário acabou de ser ocupado. Escolha outro.");
+        return renderPublicSlots();
+      }
+
+      const [y, m, d] = selectedDate.split("-");
+      const dateBr = `${d}/${m}/${y}`;
+
+      state.bookings[key] = {
+        key,
+        clientName: name,
+        clientPhone: phone,
+        serviceName: srv ? srv.name : "Atendimento",
+        price: srv ? Number(srv.price) : 0,
+        dateBr,
+        isoDate: selectedDate,
+        time: selectedSlot,
+        status: "Agendado",
+        isBlocked: false
+      };
+
+      const cleanPhone = phone.replace(/\D/g, "") || name.toLowerCase();
+      if (!state.clients[cleanPhone]) {
+        state.clients[cleanPhone] = {
+          id: cleanPhone,
+          name,
+          phone,
+          visits: 1,
+          totalSpent: srv ? Number(srv.price) : 0,
+          lastVisit: dateBr,
+          notes: ""
+        };
+      } else {
+        state.clients[cleanPhone].visits += 1;
+        state.clients[cleanPhone].totalSpent += srv ? Number(srv.price) : 0;
+        state.clients[cleanPhone].lastVisit = dateBr;
+      }
+
+      saveState();
+
+      const msg = `Olá! Acabei de agendar pelo link:
+
+` +
+                  `*Cliente:* ${name}
+` +
+                  `*Serviço:* ${srv?.name} (${formatBRL(srv?.price)})
+` +
+                  `*Data:* ${dateBr} às *${selectedSlot}*
+` +
+                  `*WhatsApp:* ${phone}`;
+
+      document.getElementById("whatsapp-link").href = `https://wa.me/${state.config.whatsapp}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("modal-summary").innerHTML =
+        `<strong>${srv?.name}</strong><br>Dia ${dateBr} às <strong>${selectedSlot}</strong><br>Cliente: ${name}`;
+
+      document.getElementById("success-modal").classList.remove("hidden");
+      document.getElementById("success-modal").classList.add("flex");
+      selectedSlot = "";
+      renderPublicSlots();
+    };
+
+    window.closeSuccessModal = () => {
+      document.getElementById("success-modal").classList.add("hidden");
+      document.getElementById("success-modal").classList.remove("flex");
+    };
+
+    // =========================================================================
+    // PAINEL EXECUTIVO DO PROFISSIONAL (ADMIN)
+    // =========================================================================
+    window.openAdminAuth = () => {
+      const pin = prompt(`Digite a senha do painel (Padrão: ${state.config.adminPin}):`);
+      if (pin === state.config.adminPin) {
+        document.getElementById("public-view").classList.add("hidden");
+        document.getElementById("admin-view").classList.remove("hidden");
+        document.getElementById("admin-view").classList.add("flex");
+        refreshAdminDashboard();
+      } else if (pin !== null) {
+        alert("Senha incorreta.");
+      }
+    };
+
+    window.exitAdmin = () => {
+      document.getElementById("admin-view").classList.add("hidden");
+      document.getElementById("admin-view").classList.remove("flex");
+      document.getElementById("public-view").classList.remove("hidden");
+      renderAllPublic();
+    };
+
+    window.copyPublicLink = () => {
+      navigator.clipboard?.writeText(window.location.href);
+      const btn = document.getElementById("btn-copy-link");
+      btn.textContent = "✓ Link Copiado!";
+      setTimeout(() => { btn.textContent = "🔗 Copiar Link"; }, 2000);
+    };
+
+    window.switchAdminTab = (tab) => {
+      ["agenda", "clients", "settings"].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-btn-${t}`).className =
+          t === tab
+            ? "flex-1 py-2.5 rounded-xl text-xs font-bold transition bg-slate-800 text-white shadow"
+            : "flex-1 py-2.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+      });
+      if (tab === "clients") renderAdminClients();
+      if (tab === "settings") renderSettingsTab();
+    };
+
+    function refreshAdminDashboard() {
+      document.getElementById("admin-business-title").textContent = state.config.businessName;
+      document.getElementById("admin-badge").textContent = getInitials(state.config.businessName);
+
+      const list = Object.values(state.bookings);
+      const doneTotal = list.filter(b => b.status === "Concluído").reduce((acc, b) => acc + Number(b.price || 0), 0);
+      const pendingTotal = list.filter(b => b.status === "Agendado" && !b.isBlocked).reduce((acc, b) => acc + Number(b.price || 0), 0);
+
+      document.getElementById("kpi-revenue-done").textContent = formatBRL(doneTotal);
+      document.getElementById("kpi-revenue-pending").textContent = formatBRL(pendingTotal);
+      document.getElementById("kpi-total-bookings").textContent = list.length;
+      document.getElementById("kpi-total-clients").textContent = Object.keys(state.clients).length;
+
+      renderAdminAgenda();
+    }
+
+    window.setAgendaFilter = (filter) => {
+      agendaFilter = filter;
+      ["all", "today", "pending", "done"].forEach(f => {
+        document.getElementById(`filter-${f}`).className =
+          `px-3 py-1.5 rounded-lg text-xs font-semibold ${
+            f === filter ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300"
+          }`;
+      });
+      renderAdminAgenda();
+    };
+
+    function renderAdminAgenda() {
+      const container = document.getElementById("admin-agenda-list");
+      const todayIso = new Date().toISOString().split("T")[0];
+      let items = Object.values(state.bookings).sort((a, b) => a.key.localeCompare(b.key));
+
+      if (agendaFilter === "today") items = items.filter(i => i.isoDate === todayIso);
+      if (agendaFilter === "pending") items = items.filter(i => i.status === "Agendado");
+      if (agendaFilter === "done") items = items.filter(i => i.status === "Concluído");
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-400">Nenhum horário encontrado neste filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const isDone = item.status === "Concluído";
+        const isBlocked = item.isBlocked;
+        const badgeClass = isBlocked
+          ? "bg-slate-700 text-slate-300"
+          : isDone
+            ? "bg-emerald-500/20 text-emerald-400"
+            : "bg-amber-500/20 text-amber-300";
+
+        const waPhone = (item.clientPhone || "").replace(/\D/g, "");
+        const waMsg = `Olá ${item.clientName}, passando para confirmar seu horário de *${item.serviceName}* no dia *${item.dateBr} às ${item.time}*!`;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-white">${item.dateBr} • ${item.time}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeClass}">${item.status}</span>
+              </div>
+              <div class="text-sm font-bold text-slate-100">${item.clientName}</div>
+              <div class="text-xs text-slate-400">
+                ${isBlocked ? "Bloqueio administrativo" : `${item.serviceName} • <strong class="text-slate-200">${formatBRL(item.price)}</strong>`}
+                ${item.clientPhone ? ` • ${item.clientPhone}` : ""}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${!isBlocked && !isDone ? `
+                <button onclick="markBookingDone('${item.key}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-semibold">
+                  ✓ Concluir
+                </button>
+              ` : ""}
+              ${waPhone ? `
+                <a href="https://wa.me/55${waPhone}?text=${encodeURIComponent(waMsg)}" target="_blank"
+                  class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-400 hover:bg-sky-500/30 text-xs font-semibold">
+                  💬 WhatsApp
+                </a>
+              ` : ""}
+              <button onclick="releaseSlot('${item.key}')"
+                class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 text-xs font-semibold">
+                Liberar Vaga
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.markBookingDone = (key) => {
+      if (state.bookings[key]) {
+        state.bookings[key].status = "Concluído";
+        saveState();
+        refreshAdminDashboard();
+      }
+    };
+
+    window.releaseSlot = (key) => {
+      if (confirm("Liberar este horário novamente na agenda pública?")) {
+        delete state.bookings[key];
+        saveState();
+        refreshAdminDashboard();
+      }
+    };
+
+    // =========================================================================
+    // ENCAIXE MANUAL / BLOQUEIO
+    // =========================================================================
+    window.openManualModal = () => {
+      document.getElementById("manual-date").value = new Date().toISOString().split("T")[0];
+      document.getElementById("manual-slot").innerHTML = state.config.slots.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("manual-service").innerHTML = state.config.services.map(s => `<option value="${s.id}">${s.name} (${formatBRL(s.price)})</option>`).join("");
+      document.getElementById("manual-modal").classList.remove("hidden");
+      document.getElementById("manual-modal").classList.add("flex");
+    };
+
+    window.closeManualModal = () => {
+      document.getElementById("manual-modal").classList.add("hidden");
+      document.getElementById("manual-modal").classList.remove("flex");
+    };
+
+    window.toggleManualFields = () => {
+      const isBlock = document.getElementById("manual-type").value === "bloqueio";
+      document.getElementById("manual-client-fields").classList.toggle("hidden", isBlock);
+      document.getElementById("manual-service-wrap").classList.toggle("hidden", isBlock);
+    };
+
+    window.saveManualBooking = () => {
+      const type = document.getElementById("manual-type").value;
+      const isoDate = document.getElementById("manual-date").value;
+      const time = document.getElementById("manual-slot").value;
+      if (!isoDate || !time) return alert("Selecione data e horário.");
+
+      const key = `${isoDate}_${time.replace(":", "-")}`;
+      const [y, m, d] = isoDate.split("-");
+      const dateBr = `${d}/${m}/${y}`;
+
+      if (type === "bloqueio") {
+        state.bookings[key] = {
+          key,
+          clientName: "Horário Bloqueado",
+          clientPhone: "",
+          serviceName: "Indisponível",
+          price: 0,
+          dateBr,
+          isoDate,
+          time,
+          status: "Bloqueado",
+          isBlocked: true
+        };
+      } else {
+        const name = document.getElementById("manual-name").value.trim() || "Cliente Encaixe";
+        const phone = document.getElementById("manual-phone").value.trim();
+        const srvId = document.getElementById("manual-service").value;
+        const srv = state.config.services.find(s => s.id === srvId);
+
+        state.bookings[key] = {
+          key,
+          clientName: name,
+          clientPhone: phone,
+          serviceName: srv ? srv.name : "Encaixe",
+          price: srv ? Number(srv.price) : 0,
+          dateBr,
+          isoDate,
+          time,
+          status: "Agendado",
+          isBlocked: false
+        };
+      }
+
+      saveState();
+      closeManualModal();
+      refreshAdminDashboard();
+    };
+
+    // =========================================================================
+    // CRM DE CLIENTES
+    // =========================================================================
+    function renderAdminClients() {
+      const query = (document.getElementById("crm-search").value || "").toLowerCase();
+      const list = Object.values(state.clients).filter(c =>
+        c.name.toLowerCase().includes(query) || (c.phone || "").includes(query)
+      );
+
+      const container = document.getElementById("admin-clients-list");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-400">Nenhum cliente cadastrado ainda.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const wa = (c.phone || "").replace(/\D/g, "");
+        const msg = `Oi ${c.name}, tudo bem? Passando para lembrar que temos horários disponíveis essa semana! Quer reservar o seu?`;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-white text-sm">${c.name}</div>
+                <div class="text-xs text-slate-400">${c.phone || "Sem telefone"} • ${c.visits} visita(s) • Total: <strong class="text-emerald-400">${formatBRL(c.totalSpent)}</strong></div>
+              </div>
+              ${wa ? `
+                <a href="https://wa.me/55${wa}?text=${encodeURIComponent(msg)}" target="_blank"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                  Chamar
+                </a>
+              ` : ""}
+            </div>
+            <div>
+              <input type="text" value="${c.notes || ""}" onchange="updateClientNote('${c.id}', this.value)"
+                placeholder="Anotação técnica (ex: Máquina 1, preferência de cor, alergias...)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-amber-400">
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.updateClientNote = (id, note) => {
+      if (state.clients[id]) {
+        state.clients[id].notes = note;
+        saveState();
+      }
+    };
+
+    // =========================================================================
+    // CONFIGURAÇÕES (INCLUINDO ADICIONAR E EDITAR SERVIÇOS)
+    // =========================================================================
+    function renderSettingsTab() {
+      document.getElementById("cfg-business-name").value = state.config.businessName;
+      document.getElementById("cfg-whatsapp").value = state.config.whatsapp;
+      document.getElementById("cfg-pin").value = state.config.adminPin;
+      document.getElementById("cfg-firebase-url").value = state.firebaseUrl || "";
+      document.getElementById("cfg-client-folder").value = state.clientFolder || "agenda_demo";
+
+      document.getElementById("settings-services-list").innerHTML = state.config.services.map(s => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white">${s.name}</div>
+            <div class="text-[11px] text-slate-400">${formatBRL(s.price)} • ${s.duration}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="editServiceItem('${s.id}')" title="Editar serviço"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs font-semibold">
+              ✏️ Editar
+            </button>
+            <button onclick="removeServiceItem('${s.id}')" title="Excluir serviço"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 text-xs font-semibold">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("settings-slots-list").innerHTML = state.config.slots.map(t => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200">
+          ${t}
+          <button onclick="removeTimeSlot('${t}')" class="text-rose-400 hover:text-rose-300 font-bold">×</button>
+        </span>
+      `).join("");
+    }
+
+    window.saveGeneralSettings = () => {
+      state.config.businessName = document.getElementById("cfg-business-name").value.trim() || state.config.businessName;
+      state.config.whatsapp = document.getElementById("cfg-whatsapp").value.replace(/\D/g, "") || state.config.whatsapp;
+      state.config.adminPin = document.getElementById("cfg-pin").value.trim() || "1234";
+      saveState();
+      refreshAdminDashboard();
+      alert("Dados gerais salvos com sucesso!");
+    };
+
+    window.editServiceItem = (id) => {
+      const srv = state.config.services.find(s => s.id === id);
+      if (!srv) return;
+      editingServiceId = id;
+      document.getElementById("new-srv-name").value = srv.name;
+      document.getElementById("new-srv-price").value = srv.price;
+      document.getElementById("new-srv-duration").value = srv.duration;
+
+      document.getElementById("editing-badge").classList.remove("hidden");
+      document.getElementById("btn-cancel-edit-service").classList.remove("hidden");
+      const btn = document.getElementById("btn-save-service");
+      btn.textContent = "✓ Salvar Alterações";
+      btn.className = "flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition";
+    };
+
+    window.cancelEditService = () => {
+      editingServiceId = null;
+      document.getElementById("new-srv-name").value = "";
+      document.getElementById("new-srv-price").value = "";
+      document.getElementById("new-srv-duration").value = "";
+      document.getElementById("editing-badge").classList.add("hidden");
+      document.getElementById("btn-cancel-edit-service").classList.add("hidden");
+      const btn = document.getElementById("btn-save-service");
+      btn.textContent = "+ Adicionar Serviço";
+      btn.className = "flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition";
+    };
+
+    window.saveServiceItem = () => {
+      const name = document.getElementById("new-srv-name").value.trim();
+      const price = Number(document.getElementById("new-srv-price").value || 0);
+      const duration = document.getElementById("new-srv-duration").value.trim() || "40 min";
+
+      if (!name) return alert("Digite o nome do serviço.");
+
+      if (editingServiceId) {
+        const idx = state.config.services.findIndex(s => s.id === editingServiceId);
+        if (idx !== -1) {
+          state.config.services[idx] = { ...state.config.services[idx], name, price, duration };
+        }
+        cancelEditService();
+      } else {
+        state.config.services.push({
+          id: "srv_" + Date.now(),
+          name,
+          price,
+          duration
+        });
+        document.getElementById("new-srv-name").value = "";
+        document.getElementById("new-srv-price").value = "";
+        document.getElementById("new-srv-duration").value = "";
+      }
+
+      saveState();
+      renderSettingsTab();
+    };
+
+    window.removeServiceItem = (id) => {
+      if (state.config.services.length <= 1) return alert("Mantenha pelo menos 1 serviço cadastrado.");
+      state.config.services = state.config.services.filter(s => s.id !== id);
+      if (editingServiceId === id) cancelEditService();
+      saveState();
+      renderSettingsTab();
+    };
+
+    window.addTimeSlot = () => {
+      const val = document.getElementById("new-slot-time").value;
+      if (!val) return;
+      if (!state.config.slots.includes(val)) {
+        state.config.slots.push(val);
+        state.config.slots.sort();
+        saveState();
+        renderSettingsTab();
+      }
+    };
+
+    window.removeTimeSlot = (time) => {
+      state.config.slots = state.config.slots.filter(t => t !== time);
+      saveState();
+      renderSettingsTab();
+    };
+
+    window.saveFirebaseConfig = () => {
+      state.firebaseUrl = document.getElementById("cfg-firebase-url").value.trim();
+      state.clientFolder = document.getElementById("cfg-client-folder").value.trim() || "agenda_demo";
+      saveState();
+      alert("Conexão na nuvem salva!");
+    };
+
+    // Inicialização
+    renderAllPublic();
+    loadFromFirebase();
+  </script>
+</body>
+</html>
