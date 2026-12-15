@@ -7,24 +7,29 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
-    .glass-card { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; background-color: #0f172a; border-color: #1e293b; }
+    body { font-family: 'Inter', sans-serif; background-color: #070b14; color: #f8fafc; }
+    .glass-card { background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6); }
+    .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; background-color: #090e1a; border-color: #1e293b; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+
+  <!-- FUNDO ATMOSFÉRICO FIXO -->
+  <div id="ambient-bg" class="fixed inset-0 bg-cover bg-center opacity-20 pointer-events-none transition-all duration-700 scale-105"
+    style="background-image: url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80');"></div>
+  <div class="fixed inset-0 bg-gradient-to-b from-[#070b14]/70 via-[#070b14]/90 to-[#070b14] pointer-events-none"></div>
 
   <!-- =======================================================================
        VISÃO 1: TELA PÚBLICA DO CLIENTE
        ======================================================================= -->
-  <div id="public-view" class="flex-1 flex flex-col items-center justify-between p-4">
-    <main class="w-full max-w-md mx-auto my-2 space-y-4">
+  <div id="public-view" class="relative z-10 flex-1 flex flex-col items-center justify-between p-4">
+    <main class="w-full max-w-md mx-auto my-1 space-y-4">
 
       <!-- SELETOR RÁPIDO DE TEMA (PARA DEMONSTRAÇÃO DE VENDAS) -->
       <div id="demo-switcher" class="glass-card rounded-xl p-2 flex items-center justify-between text-xs">
-        <span class="text-slate-400 pl-2 font-medium">Modelo Demo:</span>
+        <span class="text-slate-300 pl-2 font-medium">Modelo Demo:</span>
         <div class="flex gap-1.5">
           <button onclick="switchPreset('barber')" id="btn-preset-barber"
             class="px-3 py-1.5 rounded-lg font-semibold transition bg-amber-500 text-slate-950">
@@ -37,13 +42,26 @@
         </div>
       </div>
 
-      <!-- CABEÇALHO DO ESTABELECIMENTO -->
-      <header class="text-center space-y-2 py-2">
-        <div id="public-avatar" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg">
-          BM
+      <!-- CAPA HERO + CABEÇALHO DO ESTABELECIMENTO -->
+      <header class="glass-card rounded-3xl overflow-hidden shadow-2xl">
+        <div class="relative h-40 w-full overflow-hidden">
+          <img id="public-cover-img"
+            src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1000&q=85"
+            alt="Capa do Estabelecimento"
+            class="w-full h-full object-cover object-center transition-all duration-700">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/40 to-transparent"></div>
+          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Agenda Aberta
+          </span>
         </div>
-        <h1 id="public-business-name" class="text-xl font-extrabold tracking-tight text-white">Barbearia Modelo</h1>
-        <p id="public-subtitle" class="text-xs text-slate-400">Agende seu horário online em 30 segundos</p>
+
+        <div class="px-5 pb-5 -mt-10 relative text-center space-y-1.5">
+          <div id="public-avatar" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-xl ring-4 ring-[#0f172a]">
+            BM
+          </div>
+          <h1 id="public-business-name" class="text-xl font-extrabold tracking-tight text-white pt-1">Barbearia Modelo</h1>
+          <p id="public-subtitle" class="text-xs text-slate-300">Corte, barba e estilo • Agende sem espera</p>
+        </div>
       </header>
 
       <!-- PASSO 1: SERVIÇO -->
@@ -62,8 +80,8 @@
       <section class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span id="lbl-step-3" class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Horários Disponíveis</span>
-          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Livre
+          <span id="cloud-status-badge" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span> Tempo Real
           </span>
         </div>
         <div id="public-slots-grid" class="grid grid-cols-3 gap-2"></div>
@@ -88,10 +106,10 @@
 
     <!-- RODAPÉ -->
     <footer class="w-full max-w-md mx-auto text-center py-5 space-y-2">
-      <p class="text-[11px] text-slate-500">
-        Sistema por <span class="text-slate-300 font-semibold">ConectaJá Digital</span> • Sem mensalidades
+      <p class="text-[11px] text-slate-400">
+        Sistema por <span class="text-slate-200 font-semibold">ConectaJá Digital</span> • Sem mensalidades
       </p>
-      <button onclick="openAdminAuth()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-400 hover:text-white transition">
+      <button onclick="openAdminAuth()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300 hover:text-white transition">
         🔒 Área do Profissional
       </button>
     </footer>
@@ -118,7 +136,7 @@
   <!-- =======================================================================
        VISÃO 2: PAINEL ADMINISTRATIVO EXECUTIVO (TELA CHEIA)
        ======================================================================= -->
-  <div id="admin-view" class="hidden min-h-screen flex-col bg-[#070b14]">
+  <div id="admin-view" class="hidden relative z-10 min-h-screen flex-col bg-[#070b14]">
 
     <!-- TOPBAR EXECUTIVA -->
     <header class="sticky top-0 z-30 bg-[#0d1322]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
@@ -130,7 +148,7 @@
           <div class="truncate">
             <div class="flex items-center gap-1.5">
               <h2 id="admin-business-title" class="font-bold text-white text-sm truncate">Painel Executivo</h2>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400">ONLINE</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400">NUVEM ATIVA</span>
             </div>
             <p class="text-[11px] text-slate-400 truncate">Gestão de Agenda, Caixa e Clientes</p>
           </div>
@@ -229,11 +247,11 @@
            =================================================================== -->
       <section id="admin-tab-settings" class="hidden space-y-5">
 
-        <!-- DADOS DO NEGÓCIO E SENHA -->
+        <!-- DADOS DO NEGÓCIO, CAPA E SENHA -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div>
-            <h3 class="font-bold text-white text-sm">Dados do Estabelecimento e Segurança</h3>
-            <p class="text-[11px] text-slate-400">Personalize o nome, WhatsApp e senha de acesso do painel</p>
+            <h3 class="font-bold text-white text-sm">Dados do Estabelecimento, Foto de Capa e Segurança</h3>
+            <p class="text-[11px] text-slate-400">Personalize o nome, foto de fundo, WhatsApp e senha do painel</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
@@ -251,6 +269,11 @@
               <input type="text" id="cfg-pin"
                 class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
             </div>
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 uppercase font-semibold">Link da Foto de Capa (Opcional)</label>
+            <input type="url" id="cfg-cover-url" placeholder="https://..."
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
           </div>
           <button onclick="saveGeneralSettings()"
             class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
@@ -310,14 +333,14 @@
           <div id="settings-slots-list" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <!-- BANCO DE DADOS NUVEM (FIREBASE OPCIONAL) -->
+        <!-- BANCO DE DADOS NUVEM (FIREBASE CONFIGURADO) -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div>
             <h3 class="font-bold text-white text-sm">Sincronização Online (Firebase Realtime Database)</h3>
-            <p class="text-[11px] text-slate-400">Cole a URL do seu banco gratuito para sincronizar em tempo real entre vários celulares</p>
+            <p class="text-[11px] text-slate-400">Conectado automaticamente na nuvem • Altere apenas a pasta ao clonar para outro cliente</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="text" id="cfg-firebase-url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com"
+            <input type="text" id="cfg-firebase-url" placeholder="https://agenda-demo-245fa-default-rtdb.firebaseio.com"
               class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
             <input type="text" id="cfg-client-folder" placeholder="Pasta (ex: cliente_01)"
               class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
@@ -388,7 +411,13 @@
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÕES PADRÃO (BARBEARIA E NAIL DESIGNER)
+    // CONFIGURAÇÃO DO BANCO DE DADOS NA NUVEM (JÁ CONECTADO AO SEU FIREBASE)
+    // =========================================================================
+    const DEFAULT_FIREBASE_URL = "https://agenda-demo-245fa-default-rtdb.firebaseio.com";
+    const DEFAULT_CLIENT_FOLDER = "agenda_demo";
+
+    // =========================================================================
+    // CONFIGURAÇÕES PADRÃO (BARBEARIA E NAIL DESIGNER COM FOTOS PROFISSIONAIS)
     // =========================================================================
     const PRESETS = {
       barber: {
@@ -397,6 +426,7 @@
         accentText: "text-amber-400",
         accentBorder: "border-amber-400",
         avatarGradient: "from-amber-500 to-yellow-300",
+        coverImage: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1000&q=85",
         initials: "BM",
         businessName: "Barbearia Modelo",
         subtitle: "Corte, barba e estilo • Agende sem espera",
@@ -416,6 +446,7 @@
         accentText: "text-rose-400",
         accentBorder: "border-rose-400",
         avatarGradient: "from-rose-400 to-pink-200",
+        coverImage: "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1000&q=85",
         initials: "SN",
         businessName: "Studio Nail Modelo",
         subtitle: "Alongamento, gel e esmaltação • Reserve seu horário",
@@ -434,13 +465,15 @@
     // =========================================================================
     // ESTADO GLOBAL DA APLICAÇÃO
     // =========================================================================
-    const STORAGE_KEY = "conectaja_agenda_pro_v2";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      config: JSON.parse(JSON.stringify(PRESETS.barber)),
-      firebaseUrl: "",
-      clientFolder: "agenda_demo",
-      bookings: {},
-      clients: {}
+    const STORAGE_KEY = "conectaja_agenda_pro_v4";
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+
+    let state = {
+      config: (saved && saved.config) ? saved.config : JSON.parse(JSON.stringify(PRESETS.barber)),
+      firebaseUrl: (saved && saved.firebaseUrl) ? saved.firebaseUrl : DEFAULT_FIREBASE_URL,
+      clientFolder: (saved && saved.clientFolder) ? saved.clientFolder : DEFAULT_CLIENT_FOLDER,
+      bookings: (saved && saved.bookings) ? saved.bookings : {},
+      clients: (saved && saved.clients) ? saved.clients : {}
     };
 
     let selectedServiceId = state.config.services[0]?.id || "";
@@ -455,11 +488,11 @@
     }
 
     async function syncToFirebase() {
-      if (!state.firebaseUrl) return;
-      const base = state.firebaseUrl.replace(/\/$/, "");
-      const folder = state.clientFolder || "agenda_demo";
+      const url = (state.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      const folder = state.clientFolder || DEFAULT_CLIENT_FOLDER;
+      if (!url) return;
       try {
-        await fetch(`${base}/${folder}.json`, {
+        await fetch(`${url}/${folder}.json`, {
           method: "PUT",
           body: JSON.stringify({
             config: state.config,
@@ -473,18 +506,21 @@
     }
 
     async function loadFromFirebase() {
-      if (!state.firebaseUrl) return;
-      const base = state.firebaseUrl.replace(/\/$/, "");
-      const folder = state.clientFolder || "agenda_demo";
+      const url = (state.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      const folder = state.clientFolder || DEFAULT_CLIENT_FOLDER;
+      if (!url) return;
       try {
-        const res = await fetch(`${base}/${folder}.json`);
+        const res = await fetch(`${url}/${folder}.json`);
         const data = await res.json();
         if (data) {
           if (data.config) state.config = data.config;
-          if (data.bookings) state.bookings = data.bookings;
-          if (data.clients) state.clients = data.clients;
+          state.bookings = data.bookings || {};
+          state.clients = data.clients || {};
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAllPublic();
+          if (!document.getElementById("admin-view").classList.contains("hidden")) {
+            refreshAdminDashboard();
+          }
         }
       } catch (e) {
         console.error("Erro ao ler Firebase:", e);
@@ -513,6 +549,10 @@
     function applyThemeStyles() {
       const c = state.config;
       const isNails = c.theme === "nails";
+      const cover = c.coverImage || (isNails ? PRESETS.nails.coverImage : PRESETS.barber.coverImage);
+
+      document.getElementById("public-cover-img").src = cover;
+      document.getElementById("ambient-bg").style.backgroundImage = `url('${cover}')`;
 
       document.getElementById("btn-preset-barber").className =
         `px-3 py-1.5 rounded-lg font-semibold transition ${!isNails ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300"}`;
@@ -520,7 +560,7 @@
         `px-3 py-1.5 rounded-lg font-semibold transition ${isNails ? "bg-rose-400 text-slate-950" : "bg-slate-800 text-slate-300"}`;
 
       const avatar = document.getElementById("public-avatar");
-      avatar.className = `w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr ${c.avatarGradient} flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg`;
+      avatar.className = `w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr ${c.avatarGradient} flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-xl ring-4 ring-[#0f172a]`;
       avatar.textContent = getInitials(c.businessName);
 
       document.getElementById("public-business-name").textContent = c.businessName;
@@ -546,7 +586,7 @@
           <button onclick="selectPublicService('${srv.id}')"
             class="w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${
               active
-                ? `bg-white/5 ${c.accentBorder} text-white`
+                ? `bg-white/10 ${c.accentBorder} text-white`
                 : "bg-slate-950/60 border-slate-800/90 text-slate-300 hover:border-slate-700"
             }">
             <div>
@@ -619,7 +659,7 @@
     window.selectPublicDate = (iso) => { selectedDate = iso; selectedSlot = ""; renderPublicDates(); renderPublicSlots(); };
     window.selectPublicSlot = (time) => { selectedSlot = time; renderPublicSlots(); };
 
-    window.confirmBooking = () => {
+    window.confirmBooking = async () => {
       const name = document.getElementById("client-name").value.trim();
       const phone = document.getElementById("client-phone").value.trim();
       const srv = state.config.services.find(s => s.id === selectedServiceId);
@@ -627,9 +667,11 @@
       if (!selectedSlot) return alert("Por favor, escolha um horário livre.");
       if (!name || !phone) return alert("Preencha seu nome e WhatsApp para confirmar.");
 
+      await loadFromFirebase();
+
       const key = `${selectedDate}_${selectedSlot.replace(":", "-")}`;
       if (state.bookings[key]) {
-        alert("Esse horário acabou de ser ocupado. Escolha outro.");
+        alert("Esse horário acabou de ser ocupado por outra pessoa. Escolha outro.");
         return renderPublicSlots();
       }
 
@@ -697,7 +739,8 @@
     // =========================================================================
     // PAINEL EXECUTIVO DO PROFISSIONAL (ADMIN)
     // =========================================================================
-    window.openAdminAuth = () => {
+    window.openAdminAuth = async () => {
+      await loadFromFirebase();
       const pin = prompt(`Digite a senha do painel (Padrão: ${state.config.adminPin}):`);
       if (pin === state.config.adminPin) {
         document.getElementById("public-view").classList.add("hidden");
@@ -961,14 +1004,15 @@
     };
 
     // =========================================================================
-    // CONFIGURAÇÕES (INCLUINDO ADICIONAR E EDITAR SERVIÇOS)
+    // CONFIGURAÇÕES (INCLUINDO ADICIONAR E EDITAR SERVIÇOS + FOTO DE CAPA)
     // =========================================================================
     function renderSettingsTab() {
       document.getElementById("cfg-business-name").value = state.config.businessName;
       document.getElementById("cfg-whatsapp").value = state.config.whatsapp;
       document.getElementById("cfg-pin").value = state.config.adminPin;
-      document.getElementById("cfg-firebase-url").value = state.firebaseUrl || "";
-      document.getElementById("cfg-client-folder").value = state.clientFolder || "agenda_demo";
+      document.getElementById("cfg-cover-url").value = state.config.coverImage || "";
+      document.getElementById("cfg-firebase-url").value = state.firebaseUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById("cfg-client-folder").value = state.clientFolder || DEFAULT_CLIENT_FOLDER;
 
       document.getElementById("settings-services-list").innerHTML = state.config.services.map(s => `
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
@@ -1001,6 +1045,8 @@
       state.config.businessName = document.getElementById("cfg-business-name").value.trim() || state.config.businessName;
       state.config.whatsapp = document.getElementById("cfg-whatsapp").value.replace(/\D/g, "") || state.config.whatsapp;
       state.config.adminPin = document.getElementById("cfg-pin").value.trim() || "1234";
+      const customCover = document.getElementById("cfg-cover-url").value.trim();
+      if (customCover) state.config.coverImage = customCover;
       saveState();
       refreshAdminDashboard();
       alert("Dados gerais salvos com sucesso!");
@@ -1088,15 +1134,16 @@
     };
 
     window.saveFirebaseConfig = () => {
-      state.firebaseUrl = document.getElementById("cfg-firebase-url").value.trim();
-      state.clientFolder = document.getElementById("cfg-client-folder").value.trim() || "agenda_demo";
+      state.firebaseUrl = document.getElementById("cfg-firebase-url").value.trim() || DEFAULT_FIREBASE_URL;
+      state.clientFolder = document.getElementById("cfg-client-folder").value.trim() || DEFAULT_CLIENT_FOLDER;
       saveState();
       alert("Conexão na nuvem salva!");
     };
 
-    // Inicialização
+    // Inicialização e atualização automática a cada 15 segundos
     renderAllPublic();
     loadFromFirebase();
+    setInterval(loadFromFirebase, 15000);
   </script>
 </body>
 </html>
