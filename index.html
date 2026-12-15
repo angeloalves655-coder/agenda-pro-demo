@@ -115,14 +115,14 @@
     </footer>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO DO CLIENTE -->
+  <!-- MODAL DE CONFIRMAÇÃO DO CLIENTE (FECHA AUTOMATICAMENTE AO CLICAR) -->
   <div id="success-modal" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50">
     <div class="glass-card max-w-sm w-full rounded-2xl p-6 text-center space-y-4 border border-emerald-500/30">
       <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold">✓</div>
       <h2 class="text-lg font-bold text-white">Horário Reservado!</h2>
       <p id="modal-summary" class="text-xs text-slate-300 leading-relaxed"></p>
       <div class="space-y-2 pt-2">
-        <a id="whatsapp-link" href="#" target="_blank"
+        <a id="whatsapp-link" href="#" target="_blank" onclick="closeSuccessModal()"
           class="block w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
           Enviar Comprovante no WhatsApp
         </a>
@@ -247,11 +247,11 @@
            =================================================================== -->
       <section id="admin-tab-settings" class="hidden space-y-5">
 
-        <!-- DADOS DO NEGÓCIO, CAPA E SENHA -->
+        <!-- DADOS DO NEGÓCIO, CAPA, NOTIFICAÇÃO E SENHA -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div>
-            <h3 class="font-bold text-white text-sm">Dados do Estabelecimento, Foto de Capa e Segurança</h3>
-            <p class="text-[11px] text-slate-400">Personalize o nome, foto de fundo, WhatsApp e senha do painel</p>
+            <h3 class="font-bold text-white text-sm">Dados do Estabelecimento, Alerta no Celular e Segurança</h3>
+            <p class="text-[11px] text-slate-400">Personalize nome, WhatsApp, senha PIN e canal de alerta automático (ntfy)</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
@@ -270,15 +270,30 @@
                 class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
             </div>
           </div>
-          <div>
-            <label class="text-[10px] text-slate-400 uppercase font-semibold">Link da Foto de Capa (Opcional)</label>
-            <input type="url" id="cfg-cover-url" placeholder="https://..."
-              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] text-slate-400 uppercase font-semibold">Tópico App ntfy (Alerta Push no Celular)</label>
+              <input type="text" id="cfg-ntfy-topic" placeholder="ex: conectaja_agenda_demo"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 uppercase font-semibold">Link da Foto de Capa (Opcional)</label>
+              <input type="url" id="cfg-cover-url" placeholder="https://..."
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            </div>
           </div>
-          <button onclick="saveGeneralSettings()"
-            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-            Salvar Dados Gerais
-          </button>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveGeneralSettings()"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+              Salvar Dados Gerais
+            </button>
+            <button onclick="testPushNotification()"
+              class="px-4 py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 hover:bg-sky-500/30 text-sky-300 font-bold text-xs transition">
+              🔔 Testar Notificação no Celular
+            </button>
+          </div>
         </div>
 
         <!-- GERENCIAR SERVIÇOS (COM BOTÃO ADICIONAR, EDITAR E EXCLUIR) -->
@@ -415,6 +430,7 @@
     // =========================================================================
     const DEFAULT_FIREBASE_URL = "https://agenda-demo-245fa-default-rtdb.firebaseio.com";
     const DEFAULT_CLIENT_FOLDER = "agenda_demo";
+    const DEFAULT_NTFY_TOPIC = "conectaja_agenda_demo";
 
     // =========================================================================
     // CONFIGURAÇÕES PADRÃO (BARBEARIA E NAIL DESIGNER COM FOTOS PROFISSIONAIS)
@@ -432,6 +448,7 @@
         subtitle: "Corte, barba e estilo • Agende sem espera",
         whatsapp: "5519994604562",
         adminPin: "1234",
+        ntfyTopic: DEFAULT_NTFY_TOPIC,
         services: [
           { id: "s1", name: "Corte Masculino / Degradê", duration: "40 min", price: 45 },
           { id: "s2", name: "Corte + Barba Terapia", duration: "1h", price: 75 },
@@ -452,6 +469,7 @@
         subtitle: "Alongamento, gel e esmaltação • Reserve seu horário",
         whatsapp: "5519994604562",
         adminPin: "1234",
+        ntfyTopic: DEFAULT_NTFY_TOPIC,
         services: [
           { id: "n1", name: "Alongamento em Fibra de Vidro", duration: "2h", price: 130 },
           { id: "n2", name: "Manutenção de Alongamento", duration: "1h30", price: 85 },
@@ -465,7 +483,7 @@
     // =========================================================================
     // ESTADO GLOBAL DA APLICAÇÃO
     // =========================================================================
-    const STORAGE_KEY = "conectaja_agenda_pro_v4";
+    const STORAGE_KEY = "conectaja_agenda_pro_v5";
     let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
 
     let state = {
@@ -524,6 +542,25 @@
         }
       } catch (e) {
         console.error("Erro ao ler Firebase:", e);
+      }
+    }
+
+    // Dispara notificação push gratuita para o celular do dono via ntfy.sh
+    async function sendOwnerPushNotification(title, message) {
+      const topic = (state.config.ntfyTopic || "").trim();
+      if (!topic) return;
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: "POST",
+          headers: {
+            "Title": title,
+            "Priority": "high",
+            "Tags": "calendar,white_check_mark"
+          },
+          body: message
+        });
+      } catch (e) {
+        console.error("Falha ao enviar push ntfy:", e);
       }
     }
 
@@ -709,6 +746,12 @@
       }
 
       saveState();
+
+      // Dispara alerta automático para o celular do dono (independente do WhatsApp)
+      sendOwnerPushNotification(
+        `Novo Agendamento - ${state.config.businessName}`,
+        `${name} marcou ${srv?.name} para ${dateBr} às ${selectedSlot}. WhatsApp: ${phone}`
+      );
 
       const msg = `Olá! Acabei de agendar pelo link:
 
@@ -1004,12 +1047,13 @@
     };
 
     // =========================================================================
-    // CONFIGURAÇÕES (INCLUINDO ADICIONAR E EDITAR SERVIÇOS + FOTO DE CAPA)
+    // CONFIGURAÇÕES (INCLUINDO ADICIONAR E EDITAR SERVIÇOS + FOTO DE CAPA + NTFY)
     // =========================================================================
     function renderSettingsTab() {
       document.getElementById("cfg-business-name").value = state.config.businessName;
       document.getElementById("cfg-whatsapp").value = state.config.whatsapp;
       document.getElementById("cfg-pin").value = state.config.adminPin;
+      document.getElementById("cfg-ntfy-topic").value = state.config.ntfyTopic || "";
       document.getElementById("cfg-cover-url").value = state.config.coverImage || "";
       document.getElementById("cfg-firebase-url").value = state.firebaseUrl || DEFAULT_FIREBASE_URL;
       document.getElementById("cfg-client-folder").value = state.clientFolder || DEFAULT_CLIENT_FOLDER;
@@ -1045,11 +1089,23 @@
       state.config.businessName = document.getElementById("cfg-business-name").value.trim() || state.config.businessName;
       state.config.whatsapp = document.getElementById("cfg-whatsapp").value.replace(/\D/g, "") || state.config.whatsapp;
       state.config.adminPin = document.getElementById("cfg-pin").value.trim() || "1234";
+      state.config.ntfyTopic = document.getElementById("cfg-ntfy-topic").value.trim();
       const customCover = document.getElementById("cfg-cover-url").value.trim();
       if (customCover) state.config.coverImage = customCover;
       saveState();
       refreshAdminDashboard();
       alert("Dados gerais salvos com sucesso!");
+    };
+
+    window.testPushNotification = async () => {
+      const topic = document.getElementById("cfg-ntfy-topic").value.trim();
+      if (!topic) return alert("Preencha o nome do tópico ntfy antes de testar.");
+      state.config.ntfyTopic = topic;
+      await sendOwnerPushNotification(
+        `Teste de Alerta - ${state.config.businessName}`,
+        "Sucesso! Seu celular vai tocar assim toda vez que um cliente agendar."
+      );
+      alert(`Alerta enviado para o tópico "${topic}"! Verifique a notificação no app ntfy.`);
     };
 
     window.editServiceItem = (id) => {
